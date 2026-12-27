@@ -2,26 +2,39 @@
 
 set -euo pipefail
 
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
+
 DIST_DIR="dist"
 SRC_DIR="src"
-APPS=("zed" "vscode" "paint" "insiders")
-LDFLAGS="-s -w -H windowsgui"
 
 mkdir -p "$DIST_DIR"
 
-for APP in "${APPS[@]}"; do
-  go build -trimpath -ldflags "$LDFLAGS" -o "$DIST_DIR/${APP}.exe" "./${SRC_DIR}/${APP}"
-done
+build() {
+  local mode="$1"
+  local name="$2"
+  local src="${3:-$name}"
+  local extra_ldflags="${4:-}"
+  local ldflags="-s -w"
 
-SUMATRA="sumatra"
-SUMATRAS=("2_sumatra" "3_sumatra")
+  case "$mode" in
+    gui) ldflags+=" -H windowsgui" ;;
+    cli) ;;
+    *) printf 'Unknown build mode: %s\n' "$mode" >&2; return 1 ;;
+  esac
 
-for APP in "${SUMATRAS[@]}"; do
-  if [[ "$APP" == "2_sumatra" ]]; then
-    DIR_NAME="SumatraPDF2"
-  elif [[ "$APP" == "3_sumatra" ]]; then
-    DIR_NAME="SumatraPDF3"
+  if [[ -n "$extra_ldflags" ]]; then
+    ldflags+=" $extra_ldflags"
   fi
-  SUMATRA_LDFLAGS="-s -w -H windowsgui -X main.appDataDirName=${DIR_NAME}"
-  go build -trimpath -ldflags "$SUMATRA_LDFLAGS" -o "$DIST_DIR/${APP}.exe" "./${SRC_DIR}/${SUMATRA}"
-done
+
+  printf 'Building %s.exe\n' "$name"
+
+  GOOS=windows CGO_ENABLED=0 go build -trimpath -ldflags "$ldflags" \
+    -o "$DIST_DIR/$name.exe" "./$SRC_DIR/$src"
+}
+
+build gui zed
+build gui vscode
+build gui paint
+build gui insiders
+build gui 2_sumatra sumatra "-X main.appDataDirName=SumatraPDF2"
+build gui 3_sumatra sumatra "-X main.appDataDirName=SumatraPDF3"
