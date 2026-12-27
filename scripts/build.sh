@@ -38,3 +38,4 @@ build gui paint
 build gui insiders
 build gui 2_sumatra sumatra "-X main.appDataDirName=SumatraPDF2"
 build gui 3_sumatra sumatra "-X main.appDataDirName=SumatraPDF3"
+build cli unpack
