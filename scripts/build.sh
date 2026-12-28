@@ -35,6 +35,7 @@ build() {
 build gui zed
 build gui vscode
 build gui paint
+build gui wt
 build gui insiders
 build gui 2_sumatra sumatra "-X main.appDataDirName=SumatraPDF2"
 build gui 3_sumatra sumatra "-X main.appDataDirName=SumatraPDF3"
